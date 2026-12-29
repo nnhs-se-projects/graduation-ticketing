@@ -1,0 +1,33 @@
+# Runs on every pull request and every push to main.
+# These are checks that aren't AI: the linter, the type checker, and a
+# production build. A pull request isn't ready to merge until they pass.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      # Placeholder values so the build can run. They are not real secrets,
+      # and nothing in the build connects to the database.
+      MONGODB_URI: mongodb://localhost:27017/ci
+      AUTH_SECRET: ci-placeholder-not-a-secret
+      AUTH_GOOGLE_ID: ci-placeholder
+      AUTH_GOOGLE_SECRET: ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
